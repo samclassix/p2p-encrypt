@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PRIVKEY="${1:?Usage: $0 <private.pem> <input.enc> <output.bin>}"
+PRIVKEY="${1:?Usage: $0 <private.pem> <encrypted_file>}"
 INPUT="${2:?}"
-OUTPUT="${3:?}"
+
+# Resolve path relative to encrypted/ if not absolute or already pathed
+if [[ "$INPUT" != */* ]]; then
+  INPUT="encrypted/$INPUT"
+fi
 
 if [[ ! -f "$PRIVKEY" ]]; then
   echo "[-] Private key not found: $PRIVKEY" >&2; exit 1
@@ -12,6 +16,9 @@ fi
 if [[ ! -f "$INPUT" ]]; then
   echo "[-] Encrypted file not found: $INPUT" >&2; exit 1
 fi
+
+BASENAME=$(basename "$INPUT" .enc)
+OUTPUT="decrypted/${BASENAME}"
 
 echo "[*] Decrypting $INPUT..."
 
